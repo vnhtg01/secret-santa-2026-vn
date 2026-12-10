@@ -161,7 +161,7 @@ textarea.px-input { resize: vertical; min-height: 84px; }
 }
 .hero-title p b { color: #c0392b; }
 .hero-hint { position: absolute; bottom: 18px; left: 18px; background: rgba(0, 0, 0, 0.35); color: #fff; padding: 6px 12px; border-radius: 12px; font-size: 14px; pointer-events: none; }
-.hero-tools { position: absolute; top: 14px; right: 14px; display: flex; gap: 4px; }
+.hero-tools { position: absolute; bottom: 18px; right: 72px; height: 46px; display: flex; align-items: center; gap: 4px; }
 .scroll-down { position: absolute; bottom: 18px; right: 18px; width: 46px; height: 46px; display: grid; place-items: center; text-decoration: none; font-size: 20px; padding: 0; }
 @media (max-width: 760px) { .hero-hint { display: none; } }
 
