@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // =============================================================
 //  BỐC THĂM + MÃ HOÁ
-//    node scripts/draw.js                 → bốc lại, GIỮ mật khẩu cũ (nếu có)
-//    node scripts/draw.js --new-passwords → bốc lại + tạo mật khẩu mới
+//    node scripts/draw.js --force                 → bốc lại, GIỮ mật khẩu cũ (nếu có)
+//    node scripts/draw.js --force --new-passwords → bốc lại + tạo mật khẩu mới
+//  ⚠️ Bốc lại = kết quả cũ mất hiệu lực. Chỉ đổi mật khẩu thì dùng scripts/rekey.js
 //  Kết quả KHÔNG in ra màn hình. Chỉ ghi:
 //    js/assignments.js        (đã mã hoá, đưa lên web được)
 //    secrets/passwords.txt    (mật khẩu để gửi riêng từng người, KHÔNG commit)
@@ -28,6 +29,12 @@ const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--
 const makePw = () => `${WORDS[randomInt(WORDS.length)]}-${WORDS[randomInt(WORDS.length)]}-${10 + randomInt(90)}`;
 
 (async () => {
+  if (fs.existsSync(path.join(ROOT, "js/assignments.js")) && !process.argv.includes("--force")) {
+    console.log("⛔ Đã có kết quả bốc thăm. Chạy lại sẽ BỐC LẠI TỪ ĐẦU, ai đã xem kết quả cũ sẽ bị sai.");
+    console.log("   Chỉ đổi mật khẩu: node scripts/rekey.js");
+    console.log("   Thật sự muốn bốc lại: node scripts/draw.js --force");
+    process.exit(1);
+  }
   // 1. mật khẩu
   let pws = null;
   if (fs.existsSync(PW_JSON) && !process.argv.includes("--new-passwords")) {

@@ -24,7 +24,8 @@ const Sfx = (() => {
 
   return {
     get muted() { return muted; },
-    toggle() { muted = !muted; localStorage.setItem("ss26_muted", muted ? "1" : "0"); return muted; },
+    ctx,
+    toggle() { muted = !muted; localStorage.setItem("ss26_muted", muted ? "1" : "0"); window.Music && Music.sync(); return muted; },
     click() { tone(880, 0.05, "square", 0.04); },
     step() { tone(140 + Math.random() * 30, 0.03, "triangle", 0.03); },
     knock() { tone(180, 0.07, "square", 0.09); tone(160, 0.07, "square", 0.09, 0.14); },

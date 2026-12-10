@@ -53,8 +53,8 @@ Tiến trình show được lưu trên máy chủ làng: lỡ tải lại trang 
 - Script **không in kết quả ra màn hình**. Chủ làng cũng không biết ai tặng ai, chỉ biết mình tặng ai.
 
 ```bash
-node scripts/draw.js                 # bốc lại, giữ mật khẩu cũ
-node scripts/draw.js --new-passwords # bốc lại và tạo mật khẩu mới
+node scripts/draw.js --force         # bốc lại, giữ mật khẩu cũ
+node scripts/rekey.js                # đổi mật khẩu (sửa secrets/passwords.txt trước), giữ kết quả
 node scripts/verify.js               # kiểm tra: 1 vòng, đúng luật, không ai tự tặng
 ```
 

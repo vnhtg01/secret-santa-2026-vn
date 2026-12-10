@@ -285,7 +285,7 @@ body.show { overflow: hidden; background: #000; }
   color: #fff3d6; background: linear-gradient(#a8703d, #7a4a24); border: 3px solid #4a2e18; border-radius: 14px; padding: 0.2em 0.8em 0.05em;
   box-shadow: 0 4px 0 #4a2e18;
 }
-.hud-tools { position: absolute; top: 2.5%; right: 1.5%; z-index: 6; display: flex; gap: 2px; }
+.hud-tools { position: absolute; top: 2.5%; right: 1.5%; z-index: 8; display: flex; gap: 2px; }
 .controls { position: absolute; bottom: 4%; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; z-index: 6; max-width: 96%; }
 .controls .px-btn { font-size: max(18px, calc(var(--u) * 8px)); }
 .card-wrap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 7; background: rgba(20, 30, 15, 0.45); backdrop-filter: blur(2px); }
