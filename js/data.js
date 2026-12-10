@@ -27,6 +27,7 @@ const PLAYERS = [
 const FORBIDDEN = [
   ["vinh", "quyen"], ["vinh", "thuyanh"],
   ["chi", "quyen"],  ["chi", "thuyanh"],
+  ["vinh", "chi"],
 ];
 
 // Nhiệm vụ bí mật trong buổi tiệc. {r} = tên người nhận quà
