@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🏡 Làng Noel 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="stage hero" id="stage">
+    <canvas></canvas>
+    <div class="overlay"></div>
+    <header class="hero-title">
+      <h1>🏡 Làng Noel 2026 🎄</h1><br />
+      <p id="sub"></p>
+    </header>
+    <div class="hero-tools">
+      <button class="px-btn ghost small" id="muteBtn" title="Bật/tắt âm thanh">🔊</button>
+    </div>
+    <div class="hero-hint">🖱️ Kéo để xoay · Cuộn để zoom · Bấm vào nhà của bạn</div>
+    <a class="px-btn gold scroll-down" href="#below" title="Xuống dưới">⬇</a>
+  </div>
+
+  <main id="below">
+    <h2 class="section-title">🏠 Chọn nhà của bạn</h2>
+    <div class="house-list" id="houseList"></div>
+
+    <section class="info px-box">
+      <h3>📜 Luật làng</h3>
+      <ol>
+        <li>Bấm vào <b>nhà của mình</b> và nhập mật khẩu (Vinh gửi riêng cho từng người) 🔑</li>
+        <li>Mở <b>cuộn giấy bí mật</b>: bạn là Santa của ai, kèm một <b>nhiệm vụ bí mật</b> phải làm trong buổi tiệc 🎯</li>
+        <li>Đi mua quà, budget <b>tầm 10€</b>, và tuyệt đối giữ bí mật 🤫</li>
+        <li>Đêm tiệc: Vinh bật màn hình lớn. Các Santa lần lượt chạy từ nhà mình sang nhà người nhận: đoán đích đến, chạy lộn nhà, Grinch cướp quà, Santa bịt mặt… Ai đoán sai hay bị gõ nhầm cửa thì bốc thẻ phạt! 😂</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <a href="show.html">🎬 Chủ làng</a>
+  </footer>
+
+  <!-- Nhập mật khẩu -->
+  <div class="modal-bg hidden" id="pwModal">
+    <div class="modal px-box" id="pwBox">
+      <button class="px-btn ghost small close" data-close>✖</button>
+      <h2 id="pwTitle">🏠 Nhà của ...</h2>
+      <p>Gõ cửa đi… mật khẩu là gì?</p>
+      <input class="px-input" id="pwInput" type="password" autocomplete="off" placeholder="mật khẩu nhà bạn" />
+      <label class="check"><input type="checkbox" id="pwRemember" checked /> Nhớ trên máy này (đừng tick nếu dùng máy chung)</label>
+      <div class="row"><button class="px-btn green" id="pwGo">🔑 Mở cửa</button></div>
+      <p class="err" id="pwErr"></p>
+    </div>
+  </div>
+
+  <!-- Bên trong nhà -->
+  <div class="modal-bg hidden" id="houseModal">
+    <div class="modal px-box house-modal" id="houseBox"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/assignments.js"></script>
+  <script src="js/crypto.js"></script>
+  <script src="js/sfx.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/village.js"></script>
+</body>
+</html>
