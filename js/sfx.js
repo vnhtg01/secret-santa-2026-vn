@@ -41,6 +41,25 @@ const Sfx = (() => {
       let t = 0;
       s.forEach((n, i) => { if (n !== "_") tone(N[n], 0.16 * d[i], "square", 0.05, t); t += 0.16 * (d[i] || 0.5); });
     },
+    // sấm: tiếng nổ rền bằng nhiễu nâu qua bộ lọc
+    thunder() {
+      if (muted) return;
+      try {
+        const a = ctx(), len = 3, sr = a.sampleRate;
+        const buf = a.createBuffer(1, sr * len, sr), d = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < d.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+        const src = a.createBufferSource(); src.buffer = buf;
+        const lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 500;
+        const g = a.createGain(), t = a.currentTime;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.9, t + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.35, t + 0.6);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        src.connect(lp).connect(g).connect(a.destination);
+        src.start(t); src.stop(t + len);
+      } catch {}
+    },
     fanfare() {
       ["C5", "E5", "G5", "C6", "G5", "C6"].forEach((n, i) => tone(N[n], i === 5 ? 0.5 : 0.14, "square", 0.05, i * 0.14));
     },

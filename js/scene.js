@@ -136,14 +136,14 @@ class Snow {
     g.setAttribute("psize", new THREE.BufferAttribute(size, 1));
     this.geo = g;
     this.mat = new THREE.ShaderMaterial({
-      uniforms: { uScale: { value: 600 } },
+      uniforms: { uScale: { value: 600 }, uOp: { value: 1 } },
       vertexShader: `attribute float psize; uniform float uScale; varying float vA;
         void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0);
           vA = clamp(position.y * 0.8, 0.0, 1.0);
           gl_PointSize = psize * uScale / -mv.z; gl_Position = projectionMatrix*mv; }`,
-      fragmentShader: `varying float vA;
+      fragmentShader: `varying float vA; uniform float uOp;
         void main(){ float d=length(gl_PointCoord-0.5); if(d>0.5) discard;
-          gl_FragColor = vec4(1.0, 1.0, 1.0, 0.9 * vA * smoothstep(0.5, 0.15, d)); }`,
+          gl_FragColor = vec4(1.0, 1.0, 1.0, 0.9 * uOp * vA * smoothstep(0.5, 0.15, d)); }`,
       transparent: true, depthWrite: false,
     });
     this.points = new THREE.Points(g, this.mat);
@@ -163,6 +163,45 @@ class Snow {
       // giữ tuyết quanh tâm camera
       if (P[j] < cx - R) P[j] += W; else if (P[j] > cx + R) P[j] -= W;
       if (P[j + 2] < cz - R) P[j + 2] += W; else if (P[j + 2] > cz + R) P[j + 2] -= W;
+    }
+    this.geo.attributes.position.needsUpdate = true;
+  }
+}
+
+// Mưa: các vệt nước rơi xiên quanh tâm camera (bật khi có bão)
+class Rain {
+  constructor(parent, n = 1500) {
+    this.n = n; this.R = 34; this.H = 26;
+    this.p = new Float32Array(n * 6);
+    this.v = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      this.p[i * 6] = (Math.random() * 2 - 1) * this.R;
+      this.p[i * 6 + 1] = Math.random() * this.H;
+      this.p[i * 6 + 2] = (Math.random() * 2 - 1) * this.R;
+      this.v[i] = 22 + Math.random() * 10;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(this.p, 3));
+    this.geo = g;
+    this.mat = new THREE.LineBasicMaterial({ color: 0xb4c8e0, transparent: true, opacity: 0, depthWrite: false });
+    this.lines = new THREE.LineSegments(g, this.mat);
+    this.lines.frustumCulled = false;
+    this.lines.visible = false;
+    parent.add(this.lines);
+  }
+  update(dt, cx, cz, amount) {
+    this.mat.opacity = 0.55 * amount;
+    this.lines.visible = amount > 0.01;
+    if (!this.lines.visible) return;
+    const P = this.p, R = this.R, W = 2 * R, wind = -4;
+    for (let i = 0; i < this.n; i++) {
+      const j = i * 6;
+      P[j + 1] -= this.v[i] * dt;
+      P[j] += wind * dt;
+      if (P[j + 1] < 0) { P[j + 1] += this.H; }
+      if (P[j] < cx - R) P[j] += W; else if (P[j] > cx + R) P[j] -= W;
+      if (P[j + 2] < cz - R) P[j + 2] += W; else if (P[j + 2] > cz + R) P[j + 2] -= W;
+      P[j + 3] = P[j] - wind * 0.035; P[j + 4] = P[j + 1] + 0.9; P[j + 5] = P[j + 2];
     }
     this.geo.attributes.position.needsUpdate = true;
   }
@@ -604,6 +643,20 @@ function buildChar(p, o = {}) {
   return P;
 }
 
+// Câu thoại của đoàn sói chạy qua làng
+const WOLF_LINES = [
+  "Awoooo! 🐺🌕",
+  "Thơm mùi cừu quá 🤤",
+  "Tối nay lẩu cừu nha anh em! 🍲",
+  "Tui là dân làng thiệt mà 😇",
+  "Đừng vote tui nha 🥺",
+  "Tiên tri là đứa nào? 👀",
+  "Tui ăn chay mà, sói gì đâu 🥬",
+  "Cảnh sát trưởng đâu ra đây! 🤠",
+  "Nhiệm vụ của mày là gì? Nói nhỏ thôi 🤫",
+  "Ai thấy con sói kia không? 🔍",
+];
+
 // Biển biểu tình cầm trên tay
 const _signTex = {};
 function protestSign(text) {
@@ -743,8 +796,9 @@ class Scene {
     S.fog = new THREE.Fog(this.fogBase.clone(), 50, 120);
     this.camera = new THREE.PerspectiveCamera(38, 1, 0.5, 400);
 
-    S.add(new THREE.HemisphereLight(0xdff1ff, 0x5d7a35, 1.1));
-    const sun = new THREE.DirectionalLight(0xffe6c0, 2.2);
+    this.hemi = new THREE.HemisphereLight(0xdff1ff, 0x5d7a35, 1.1);
+    S.add(this.hemi);
+    const sun = (this.sun = new THREE.DirectionalLight(0xffe6c0, 2.2));
     sun.position.set(26, 38, 22);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -756,6 +810,12 @@ class Scene {
     this.fx = new Particles(S, 2500, true);
     this.fxn = new Particles(S, 2500, false);
     this.snow = new Snow(S);
+    this.rain = new Rain(S);
+    this.storm = 0; this.flash = 0; this.boltT = 3;
+    this.veil = document.createElement("div");
+    this.veil.className = "storm-veil";
+    this.veil.innerHTML = `<svg class="bolt" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="" /></svg>`;
+    stage.insertBefore(this.veil, stage.querySelector(".overlay"));
     this.buildWorld();
 
     this.houses = {}; this.H = {}; this.plates = {};
@@ -1119,6 +1179,24 @@ class Scene {
     ch.tag && ch.tag.remove();
     if (this.follow === ch) this.follow = null;
   }
+  // chờ theo thời gian của cảnh 3D (máy chậm thì hoạt ảnh vẫn khớp nhau)
+  after(sec) {
+    const end = this.t + sec;
+    return new Promise((res) => this.updaters.push(() => { if (this.t >= end) { res(); return false; } }));
+  }
+
+  // ---------- tia chớp ----------
+  lightning() {
+    this.flash = 1;
+    let x = 10 + Math.random() * 80, y = 0;
+    const pts = [[x, y]];
+    while (y < 55) { y += 5 + Math.random() * 8; x += (Math.random() - 0.5) * 12; pts.push([x, y]); }
+    const pl = this.veil.querySelector("polyline");
+    pl.setAttribute("points", pts.map((p) => p.join(",")).join(" "));
+    this.veil.classList.remove("zap"); void this.veil.offsetWidth; this.veil.classList.add("zap");
+    setTimeout(() => window.Sfx && Sfx.thunder && Sfx.thunder(), 250 + Math.random() * 600);
+  }
+
   // ---------- bia mộ trước nhà (Ma sói) ----------
   setTomb(id, on) {
     this.tombs = this.tombs || {};
@@ -1146,8 +1224,10 @@ class Scene {
   }
 
   // ---------- đoàn biểu tình Paris chạy ngang làng ----------
-  parade() {
+  // ---------- đoàn chạy ngang làng: biểu tình Paris, hoặc đoàn sói (wolf: true) ----------
+  parade(opts = {}) {
     if (this.paradeOn) return;
+    const wolf = !!opts.wolf;
     this.paradeOn = true;
     setTimeout(() => (this.paradeOn = false), 30000); // phòng khi nhân vật bị xoá giữa chừng
     const k1 = (Math.random() * NH) | 0, k2 = (k1 + 4 + ((Math.random() * 2) | 0)) % NH;
@@ -1168,17 +1248,27 @@ class Scene {
       const back = 1 + i * 0.9 + Math.random() * 0.6; // xếp hàng phía sau người dẫn đầu
       const dx = pts[1].x - pts[0].x, dy = pts[1].y - pts[0].y, dl = Math.hypot(dx, dy);
       const start = { x: pts[0].x - (dx / dl) * back, y: pts[0].y - (dy / dl) * back };
-      const p = { id: "paris" + i, name: "", short: "", emoji: "", shirt: shirts[(Math.random() * shirts.length) | 0], hair: hairs[(Math.random() * hairs.length) | 0], look: looks[(Math.random() * looks.length) | 0] };
-      const ch = this.addChar(p, { ...start, carry: false, label: false, speed: 7 + Math.random() * 1.5 });
+      const p = wolf
+        ? { id: "wolf" + i, name: "", short: "", emoji: "", shirt: ["#4b4f58", "#5c6370", "#3d424a", "#6b7280"][i % 4], hair: ["#6c757d", "#4b5057", "#8a8f99"][i % 3], look: "wolf" }
+        : { id: "paris" + i, name: "", short: "", emoji: "", shirt: shirts[(Math.random() * shirts.length) | 0], hair: hairs[(Math.random() * hairs.length) | 0], look: looks[(Math.random() * looks.length) | 0] };
+      const ch = this.addChar(p, wolf
+        ? { ...start, carry: false, label: false, speed: 8 + Math.random() * 2, skin: "#a7adb5", eyes: "#ffd23f" }
+        : { ...start, carry: false, label: false, speed: 7 + Math.random() * 1.5 });
       ch.parade = true;
-      if (i % 2 === 0) ch.P.root.add(protestSign(i % 4 === 0 ? "GRÈVE !" : "NON !"));
-      if (i === 0) this.say(ch, "Nhanh nha, đoàn biểu tình Paris đến rồi! 🏃💨", 9000);
-      else if (Math.random() < 0.2) setTimeout(() => this.chars.includes(ch) && this.say(ch, ["✊ Grève !", "Non ! Non !", "Allez ! 📢", "Liberté ! 🇫🇷"][(Math.random() * 4) | 0], 1600, "small"), 1500 + Math.random() * 4000);
+      if (wolf) {
+        if (i === 0) this.say(ch, "🐺 Ma sói 2026 tới rồi! Tin ai, ngờ ai? 👀", 9000);
+        else if (i % 2 === 1) setTimeout(() => this.chars.includes(ch) && this.say(ch, WOLF_LINES[(Math.random() * WOLF_LINES.length) | 0], 2000, "small"), 2200 + i * 650 + Math.random() * 500);
+        if (Math.random() < 0.4) setTimeout(() => this.chars.includes(ch) && ch.hop(), 1500 + Math.random() * 4000);
+      } else {
+        if (i % 2 === 0) ch.P.root.add(protestSign(i % 4 === 0 ? "GRÈVE !" : "NON !"));
+        if (i === 0) this.say(ch, "Nhanh nha, đoàn biểu tình Paris đến rồi! 🏃💨", 9000);
+        else if (Math.random() < 0.2) setTimeout(() => this.chars.includes(ch) && this.say(ch, ["✊ Grève !", "Non ! Non !", "Allez ! 📢", "Liberté ! 🇫🇷"][(Math.random() * 4) | 0], 1600, "small"), 1500 + Math.random() * 4000);
+      }
       ch.walk(pts).then(() => { this.removeChar(ch); if (--left === 0) this.paradeOn = false; });
     }
     // dân làng hoảng hồn
     const id = PLAYERS[(Math.random() * PLAYERS.length) | 0].id;
-    setTimeout(() => this.sayHouse(id, "Ối giời ơi! Đóng cửa lại! 😱", 2200), 2500);
+    setTimeout(() => this.sayHouse(id, wolf ? "Sói!! Khoá cửa, tắt đèn, giả chết!! 😱" : "Ối giời ơi! Đóng cửa lại! 😱", 2200), 2500);
   }
   async openDoor(id, ms = 900) {
     Sfx.door();
@@ -1354,12 +1444,26 @@ class Scene {
         this.fxn.add({ x: c.x + (Math.random() - 0.5) * 0.2, y: c.y + 0.1, z: c.z + (Math.random() - 0.5) * 0.2, vx: 0.35, vy: 1.1, vz: 0.1, life: 3.2, color: "#eeeeea", s0: 0.45, s1: 1.8, a0: 0.6, fadeIn: true });
       });
     }
+    // bão: tối trời, mưa, chớp
+    const sm = this.storm;
+    if (sm > 0.55) {
+      this.boltT -= dt;
+      if (this.boltT <= 0) { this.boltT = 2.5 + Math.random() * 4; this.lightning(); }
+    }
+    this.flash = Math.max(0, this.flash - dt * 3.2);
+    const fl = this.flash > 0 ? this.flash * (0.6 + 0.4 * Math.sin(this.t * 60)) : 0;
+    this.hemi.intensity = 1.1 + (0.32 - 1.1) * sm + fl * 2.2;
+    this.sun.intensity = 2.2 + (0.25 - 2.2) * sm + fl * 1.5;
+    this.veil.style.opacity = Math.min(1, sm * 0.9);
+    this.veil.style.setProperty("--flash", fl);
+    this.snow.mat.uniforms.uOp.value = 1 - sm;
+    this.rain.update(dt, this.cam.x, this.cam.y, sm);
     // sương mù (Santa bịt mặt)
     const b = this.blizzard;
     const fd = this.baseDist / (this.cam.zoom * this.userZoom);
     this.scene.fog.near = (fd + 12) * (1 - b) + 3 * b;
     this.scene.fog.far = (fd + 85) * (1 - b) + 26 * b;
-    this.scene.fog.color.copy(this.fogBase).lerp(new THREE.Color("#f2f4f7"), b);
+    this.scene.fog.color.copy(this.fogBase).lerp(new THREE.Color("#f2f4f7"), b).lerp(new THREE.Color("#3c4656"), sm * 0.8);
     if (b > 0.15 && Math.random() < dt * 40 * b) {
       const cx = this.cam.x, cz = this.cam.y;
       this.fxn.add({ x: cx + (Math.random() - 0.5) * 30, y: Math.random() * 6, z: cz + (Math.random() - 0.5) * 30, vx: -2 - Math.random() * 2, vy: -0.2, life: 3, color: "#ffffff", s0: 1.6, s1: 3, a0: 0.3 * b, fadeIn: true });
@@ -1387,6 +1491,16 @@ class Scene {
     // cừu
     this.sheep.forEach((s) => {
       s.t += dt;
+      if (this.sheepFlee && !s.flee) {
+        s.flee = true;
+        const a = Math.atan2(s.y, s.x) + (Math.random() - 0.5) * 0.6;
+        s.tx = Math.cos(a) * 36; s.ty = Math.sin(a) * 36; s.moving = true; s.speed = 4.5 + Math.random() * 1.5;
+        if (Math.random() < 0.7) this.say(new THREE.Vector3(s.x, 1.7, s.y), ["Beeeee!! 😱", "Sói tới!! 🐑💨", "Chạy điiii 🏃", "Mẹ ơi cứu con 😭"][(Math.random() * 4) | 0], 1800, "small");
+      } else if (!this.sheepFlee && s.flee) {
+        s.flee = false; s.g.visible = true;
+        const a = Math.random() * TAU, rr = 6.3 + Math.random() * 3;
+        s.tx = Math.cos(a) * rr; s.ty = Math.sin(a) * rr; s.moving = true; s.speed = 2.5;
+      }
       if (!s.moving) {
         s.wait -= dt;
         if (s.wait <= 0) {
@@ -1398,9 +1512,12 @@ class Scene {
         const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy);
         if (d < 0.05) {
           s.moving = false; s.wait = 2 + Math.random() * 5;
+          if (s.flee) { s.g.visible = false; s.wait = 1e9; }
+          s.speed = 0;
           if (Math.random() < 0.2) this.say(new THREE.Vector3(s.x, 1.7, s.y), Math.random() < 0.5 ? "Beee~ 🐑" : "Meee! 🐑", 1400, "small");
         } else {
-          s.x += (dx / d) * dt * 0.9; s.y += (dy / d) * dt * 0.9;
+          const sp = s.speed || 0.9;
+          s.x += (dx / d) * dt * sp; s.y += (dy / d) * dt * sp;
           let dyaw = Math.atan2(dx, dy) - s.yaw;
           dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
           s.yaw += dyaw * Math.min(1, dt * 4);
@@ -1408,7 +1525,7 @@ class Scene {
       }
       s.g.position.set(s.x, s.moving ? Math.abs(Math.sin(s.t * 8)) * 0.06 : 0, s.y);
       s.g.rotation.y = s.yaw;
-      s.legs.forEach((l, k) => (l.rotation.x = s.moving ? Math.sin(s.t * 10 + (k % 2) * Math.PI) * 0.5 : 0));
+      s.legs.forEach((l, k) => (l.rotation.x = s.moving ? Math.sin(s.t * (s.speed > 2 ? 22 : 10) + (k % 2) * Math.PI) * 0.5 : 0));
     });
     // camera
     if (this.follow) { this.camT.x = this.follow.x; this.camT.y = this.follow.y; }

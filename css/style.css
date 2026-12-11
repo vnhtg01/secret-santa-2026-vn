@@ -400,3 +400,18 @@ body.ww-mode .show-wrap { display: none; }
 .ww-sum-win { text-align: center; font-family: var(--title); font-weight: 800; font-size: 1.3em; padding: 0.4em; border-radius: 0.5em; margin-bottom: 0.5em; background: #d9f5c4; }
 .ww-sum-win.wolf { background: #3b2a5a; color: #fff; } .ww-sum-win.fool { background: #ffe2a8; }
 .ww-sum-win small { display: block; font-size: 0.6em; font-weight: 600; }
+
+/* ---------- bão Ma sói (mở màn trang làng) ---------- */
+.storm-veil { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, rgba(16, 20, 34, 0.9) 0%, rgba(28, 34, 52, 0.5) 45%, rgba(18, 22, 32, 0.35) 100%); }
+.storm-veil::after { content: ""; position: absolute; inset: 0; background: #eef4ff; opacity: calc(var(--flash, 0) * 0.65); }
+.storm-veil .bolt { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.storm-veil .bolt polyline { fill: none; stroke: #fff; stroke-width: 4px; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 6px #bcd6ff) drop-shadow(0 0 14px #8fb6ff); }
+.storm-veil.zap .bolt { animation: wwbolt 0.45s ease-out; }
+@keyframes wwbolt { 0% { opacity: 1; } 30% { opacity: 0.2; } 45% { opacity: 1; } 100% { opacity: 0; } }
+.hero-title h1, .hero-title p { transition: background 0.8s, color 0.8s, transform 0.4s; }
+.hero-title.storm h1 { background: linear-gradient(#3b2a5a, #1b1030) !important; border-color: #0d0718 !important; color: #ffd9d0; animation: wwshake 0.5s 2; }
+.hero-title.storm p { background: rgba(27, 16, 48, 0.85) !important; color: #ffd9d0 !important; }
+.hero-title .swap { display: inline-block; animation: wwpop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes wwshake { 25% { transform: translateX(-6px) rotate(-1deg); } 75% { transform: translateX(6px) rotate(1deg); } }
+@keyframes wwpop { from { transform: scale(0.4); opacity: 0; } }

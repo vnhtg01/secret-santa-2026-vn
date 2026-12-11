@@ -19,6 +19,31 @@ let session = null; // { id, data: {receiver, mission} }
 
 $("#sub").innerHTML = `Năm nay ông già Noel về làng! 9 căn nhà, 9 Santa bí mật 🎅 · Budget <b>${EVENT.budget}</b>`;
 
+// ---------- mở màn: bão Ma sói kéo qua làng rồi trời lại quang ----------
+(async function stormIntro() {
+  const h1 = $(".hero-title h1"), sub = $("#sub"), hdr = $(".hero-title");
+  const oldH1 = h1.innerHTML, oldSub = sub.innerHTML;
+  scene.paradeT = 1e9; // tạm hoãn đoàn biểu tình
+  await scene.after(1.5);
+  scene.tween(scene, { storm: 1 }, 2.5);
+  scene.after(0.9).then(() => scene.lightning());
+  await scene.after(1.2);
+  hdr.classList.add("storm");
+  h1.innerHTML = `<span class="swap">🐺 Ma sói 2026 tới rồi 🌩️</span>`;
+  sub.innerHTML = `<span class="swap">Tin ai, ngờ ai… 👀</span>`;
+  scene.sheepFlee = true;
+  await scene.after(1.5);
+  scene.parade({ wolf: true });
+  await scene.after(13);
+  scene.tween(scene, { storm: 0 }, 3);
+  scene.sheepFlee = false;
+  await scene.after(1.2);
+  hdr.classList.remove("storm");
+  h1.innerHTML = `<span class="swap">${oldH1}</span>`;
+  sub.innerHTML = `<span class="swap">${oldSub}</span>`;
+  scene.paradeT = 40 + Math.random() * 30; // đoàn biểu tình Paris quay lại như thường
+})();
+
 // Nhà nào đã mở trên máy này thì sáng đèn (chỉ lưu trên máy này)
 const pwKey = (id) => "ss26_pw_" + id;
 function refresh() {
