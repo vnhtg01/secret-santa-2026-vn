@@ -39,7 +39,23 @@ const SSCrypto = (() => {
     }
   }
 
-  return { encrypt, decrypt };
+  // Mã hoá nhanh bằng khoá ngẫu nhiên 256-bit (base64) — dùng cho tin nhắn Ma sói
+  const keyCache = {};
+  const rawKey = (k) => (keyCache[k] ||= subtle().importKey("raw", unb64(k), "AES-GCM", false, ["encrypt", "decrypt"]));
+  async function encryptK(obj, k) {
+    const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
+    const ct = await subtle().encrypt({ name: "AES-GCM", iv }, await rawKey(k), enc.encode(JSON.stringify(obj)));
+    return { i: b64(iv), c: b64(ct) };
+  }
+  async function decryptK(box, k) {
+    try {
+      const pt = await subtle().decrypt({ name: "AES-GCM", iv: unb64(box.i) }, await rawKey(k), unb64(box.c));
+      return JSON.parse(dec.decode(pt));
+    } catch (e) { return null; }
+  }
+  const newKey = () => b64(globalThis.crypto.getRandomValues(new Uint8Array(32)));
+
+  return { encrypt, decrypt, encryptK, decryptK, newKey };
 })();
 
 if (typeof module !== "undefined") module.exports = SSCrypto;

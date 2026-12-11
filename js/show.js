@@ -102,7 +102,16 @@ function renderGate() {
       ${inProgress ? `<button class="px-btn green" id="contBtn">▶ Tiếp tục từ lượt ${ST.round + 1}</button>` : ""}
       ${done ? `<button class="px-btn gold" id="replayFinale">🎄 Xem lại kết quả</button>` : ""}
       <button class="px-btn ${inProgress || done ? "ghost" : "green"}" id="startBtn">🎬 Bắt đầu${inProgress || done ? " lại từ đầu" : ""}</button>
-    </div>`;
+    </div>
+    ${SHOW.ww ? `
+    <div class="ww-gate">
+      <h3>🐺 Ma sói</h3>
+      <div class="row" style="justify-content:center">
+        <button class="px-btn" id="wwChiefBtn">📱 Trọng tài Ma sói</button>
+        <button class="px-btn" id="wwTvBtn">📺 Chiếu Ma sói lên TV</button>
+      </div>
+      <p style="font-size:.85em;color:#8a6a4a">Trọng tài: mở trên điện thoại của bạn suốt buổi tiệc. Chiếu TV: mở trên laptop nối TV.</p>
+    </div>` : ""}`;
   $("#startBtn").onclick = () => {
     if ((inProgress || done) && !confirm("Chơi lại từ đầu?")) return;
     ST = {};
@@ -110,6 +119,8 @@ function renderGate() {
     play(0);
   };
   if ($("#contBtn")) $("#contBtn").onclick = () => play(ST.round);
+  if ($("#wwChiefBtn")) $("#wwChiefBtn").onclick = () => { $("#gate").classList.add("hidden"); WWChief.open(SHOW); };
+  if ($("#wwTvBtn")) $("#wwTvBtn").onclick = () => WWTV.open(SHOW);
   if ($("#replayFinale")) $("#replayFinale").onclick = () => { $("#gate").classList.add("hidden"); leaderboard(); };
 }
 renderGate();
@@ -417,8 +428,15 @@ const EVENTS = {
 // =============================================================
 async function finale() {
   $("#round").textContent = "🏁 Kết thúc";
+  // tổng kết Ma sói: lật vai của cả làng
+  if (SHOW.ww) {
+    banner("🐺 Tổng kết Ma sói", "Lật bài! Ai là ai?");
+    Sfx.evil();
+    await card({ title: "🐺 Tổng kết Ma sói", html: await WWSummary.html(SHOW), buttons: [{ label: "▶ Công bố nhiệm vụ", cls: "green" }] });
+  }
   banner("🎯 Nhiệm vụ bí mật", "Ai đã hoàn thành nhiệm vụ mà không bị phát hiện?");
-  const list = SHOW.chain.map((g) => `<label><span><b>${nm(g)}</b>: ${esc(SHOW.missions[g])}</span></label>`).join("");
+  const fake = (SHOW.ww && SHOW.ww.fake) || {};
+  const list = SHOW.chain.map((g) => `<label><span><b>${nm(g)}</b>: ${fake[g] ? "🎭 <i>(nhiệm vụ giả)</i> " : ""}${esc(SHOW.missions[g])}</span></label>`).join("");
   await card({ title: "🎯 Công bố nhiệm vụ bí mật", html: `<p style="font-size:.8em">Đọc to từng nhiệm vụ: ai đã làm được mà không bị phát hiện? 👀</p><div class="missions">${list}</div>`, buttons: [{ label: "🎄 Kết thúc", cls: "green" }] });
   save({ status: "done" });
   banner(null);

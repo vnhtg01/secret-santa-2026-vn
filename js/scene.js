@@ -1119,6 +1119,32 @@ class Scene {
     ch.tag && ch.tag.remove();
     if (this.follow === ch) this.follow = null;
   }
+  // ---------- bia mộ trước nhà (Ma sói) ----------
+  setTomb(id, on) {
+    this.tombs = this.tombs || {};
+    if (!on) { if (this.tombs[id]) { this.scene.remove(this.tombs[id]); delete this.tombs[id]; } return; }
+    if (this.tombs[id]) return;
+    const s = slotOf(id), g = new THREE.Group();
+    const stone = M("#a3a9b0");
+    g.add(mesh(new THREE.BoxGeometry(0.9, 0.9, 0.24), stone, 0, 0.45, 0));
+    const top = mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.24, 20), stone, 0, 0.9, 0);
+    top.rotation.x = Math.PI / 2;
+    g.add(top);
+    g.add(mesh(new THREE.BoxGeometry(0.09, 0.5, 0.05), M("#5b6168"), 0, 0.85, 0.13));
+    g.add(mesh(new THREE.BoxGeometry(0.32, 0.09, 0.05), M("#5b6168"), 0, 0.95, 0.13));
+    const mound = mesh(new THREE.SphereGeometry(0.6, 14, 8), M("#6b4a2b"), 0, 0, 0.55, false, true);
+    mound.scale.set(0.9, 0.25, 1.1);
+    g.add(mound);
+    const side = { x: -Math.sin(s.a), y: Math.cos(s.a) };
+    g.position.set(s.door.x + side.x * 1.6 - Math.cos(s.a) * 0.6, 0, s.door.y + side.y * 1.6 - Math.sin(s.a) * 0.6);
+    g.rotation.y = Math.atan2(-Math.cos(s.a), -Math.sin(s.a));
+    g.scale.setScalar(1.6);
+    g.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+    this.scene.add(g);
+    this.tombs[id] = g;
+    this.poof(g.position.x, g.position.z, 0.6);
+  }
+
   // ---------- đoàn biểu tình Paris chạy ngang làng ----------
   parade() {
     if (this.paradeOn) return;
@@ -1282,6 +1308,7 @@ class Scene {
 
   // ---------- vòng lặp ----------
   loop(now) {
+    if (this.sleep) { this.last = now; requestAnimationFrame((n) => this.loop(n)); return; }
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     this.update(dt);

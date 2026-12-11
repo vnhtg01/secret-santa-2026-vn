@@ -112,6 +112,7 @@ async function enterHouse(id, data) {
 }
 function leaveHouse() {
   session = null;
+  WWHouse.stop();
   scene.reset();
   refresh();
   $("#houseModal").classList.add("hidden");
@@ -136,8 +137,9 @@ function renderHouse() {
         <div class="lead">Santa Claus giao cho bạn nhiệm vụ: tặng quà cho</div>
         <div class="who"><img id="rcChar" alt="" />${rc.emoji} ${esc(rc.name)}</div>
         <div class="meta">💸 Budget ${EVENT.budget} · 🤫 Tuyệt đối bí mật!</div>
-        <div class="mission">🎯 <b>Nhiệm vụ bí mật trong tiệc:</b><br/>${esc(data.mission)}<br/><small>Làm mà không bị phát hiện nhé. Cuối tiệc chủ làng sẽ công bố! 🏆</small></div>
+        <div class="mission">🎯 <b>Nhiệm vụ bí mật trong tiệc:</b><br/>${esc(data.mission)}<br/><small>Làm <b>trước mặt trưởng làng</b> mà không bị phát hiện nhé. Cuối tiệc chủ làng sẽ công bố! 🏆</small></div>
       </div>
+      <div class="ww-box" id="wwBox"></div>
     </section>
     <div class="house-foot">
       <span></span>
@@ -146,6 +148,7 @@ function renderHouse() {
   $("#meChar").src = portrait(me, { wave: true });
   $("#rcChar").src = portrait(rc);
   $("#leaveBtn").onclick = leaveHouse;
+  WWHouse.render($("#wwBox"), id, data);
   $("#forgetBtn").onclick = () => { localStorage.removeItem(pwKey(id)); $("#forgetBtn").textContent = "✔ Đã quên"; };
   const un = $("#unseal");
   if (un) un.onclick = () => {

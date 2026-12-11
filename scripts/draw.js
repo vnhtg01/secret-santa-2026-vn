@@ -92,5 +92,6 @@ const makePw = () => `${WORDS[randomInt(WORDS.length)]}-${WORDS[randomInt(WORDS.
   ];
   fs.writeFileSync(path.join(SECRETS, "passwords.txt"), lines.join("\n") + "\n");
   console.log("✅ Đã bốc thăm xong: 1 vòng 9 người, đúng luật loại trừ. Kết quả đã mã hoá vào js/assignments.js");
+  if (fs.existsSync(path.join(SECRETS, "roles.json"))) await require("./roles.js").applyRoles();
   console.log("📄 Mật khẩu: secrets/passwords.txt");
 })();

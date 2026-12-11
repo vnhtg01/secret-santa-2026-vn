@@ -6,7 +6,7 @@
   <title>🏡 Làng Noel 2026</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=20261211j" />
+  <link rel="stylesheet" href="css/style.css?v=20261211k" />
 </head>
 <body>
   <div class="stage hero" id="stage">
@@ -37,6 +37,19 @@
         <li>Đêm tiệc: Vinh bật màn hình lớn. Các Santa lần lượt chạy từ nhà mình sang nhà người nhận: đoán đích đến, chạy lộn nhà, Grinch cướp quà, Santa bịt mặt… Ai đoán sai hay bị gõ nhầm cửa thì bốc thẻ phạt! 😂</li>
       </ol>
     </section>
+
+    <section class="info px-box">
+      <h3>🐺 Ma sói trong làng</h3>
+      <p>Trong nhà mỗi người có nút <b>🎲 Bốc vai</b>. Làng có: 👑 1 trưởng làng (trọng tài) · 🧑‍🌾 5 phe người (🤠 1 cảnh sát trưởng, 🔮 1 tiên tri, 3 dân thường) · 🐺 2 sói · 🤪 1 thằng khờ.</p>
+      <ol>
+        <li><b>Phe người</b> làm nhiệm vụ bí mật <b>trước mặt trưởng làng</b>. Xong đủ 5 nhiệm vụ là phe người thắng luôn! Tối hôm chơi, mỗi người phe người nhận 1 gợi ý về sói và 1 gợi ý về thằng khờ.</li>
+        <li><b>Sói</b> có nhiệm vụ giả, biết 3 nhiệm vụ của người khác (không biết của ai). Mỗi sói có 2 lần đoán: trúng là người đó <b>chết</b> (không được bàn bạc, không được vote). Trúng nhiệm vụ của trưởng làng thì được giết thêm 1 người. Hai sói tìm ra nhau thì báo trưởng làng để biết cảnh sát trưởng hoặc thằng khờ là ai.</li>
+        <li><b>🔮 Tiên tri</b> được hỏi trưởng làng 2 lần: “X có phải là người / sói / khờ không?”, chỉ được trả lời có hoặc không.</li>
+        <li><b>🤪 Thằng khờ</b> giả bộ biết hết, giả bộ phá như sói, để cả làng vote mình.</li>
+        <li><b>Cuối game cả làng vote 2 người</b> (hòa thì vote lại giữa những người hòa, hòa nữa thì trưởng làng quyết):
+          <br/>🤪 Có thằng khờ → thằng khờ thắng một mình · 🐺🐺 Trúng cả 2 sói → phe người thắng · Không trúng sói nào → phe sói thắng · Trúng 1 sói → 🤠 cảnh sát trưởng (nếu còn sống) bắn 1 người: trúng sói thì phe người thắng, trật thì phe sói thắng.</li>
+      </ol>
+    </section>
   </main>
 
   <footer>
@@ -61,13 +74,15 @@
     <div class="modal px-box house-modal" id="houseBox"></div>
   </div>
 
-  <script src="js/data.js?v=20261211j"></script>
-  <script src="js/assignments.js?v=20261211j"></script>
-  <script src="js/crypto.js?v=20261211j"></script>
-  <script src="js/sfx.js?v=20261211j"></script>
-  <script src="js/music.js?v=20261211j"></script>
+  <script src="js/data.js?v=20261211k"></script>
+  <script src="js/assignments.js?v=20261211k"></script>
+  <script src="js/crypto.js?v=20261211k"></script>
+  <script src="js/sfx.js?v=20261211k"></script>
+  <script src="js/music.js?v=20261211k"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-  <script src="js/scene.js?v=20261211j"></script>
-  <script src="js/village.js?v=20261211j"></script>
+  <script src="js/scene.js?v=20261211k"></script>
+  <script src="js/net.js?v=20261211k"></script>
+  <script src="js/ww-house.js?v=20261211k"></script>
+  <script src="js/village.js?v=20261211k"></script>
 </body>
 </html>

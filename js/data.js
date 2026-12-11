@@ -92,8 +92,48 @@ const EVENT_INFO = {
   sleigh:   { title: "🦌 Vòng tròn khép lại",   desc: "Món quà cuối cùng được chở bằng xe tuần lộc!" },
 };
 
+// =============================================================
+//  MA SÓI — luật & câu chữ (vai THẬT của từng người nằm trong
+//  secrets/roles.json, được mã hoá vào từng nhà bởi scripts/roles.js)
+// =============================================================
+const WW = {
+  hintsAt: "2026-12-13T18:00:00", // giờ gợi ý cho phe người tự mở (giờ máy người chơi)
+  ntfy: "https://ntfy.sh",         // kênh nhắn tin giữa máy sói và máy trưởng làng
+  wolfGuesses: 2,                  // mỗi sói được đoán 2 lần
+  seerQuestions: 2,                // tiên tri được hỏi 2 lần
+  villageMissions: 5,              // đủ 5 nhiệm vụ của phe người = phe người thắng luôn
+};
+
+const ROLE_INFO = {
+  villager: {
+    icon: "🧑‍🌾", name: "Dân làng", team: "village",
+    goal: "Làm xong nhiệm vụ bí mật TRƯỚC MẶT trưởng làng mà không để sói phát hiện. Cuối game vote đúng 2 con sói (và đừng vote nhầm thằng khờ!).",
+  },
+  seer: {
+    icon: "🔮", name: "Tiên tri", team: "village",
+    goal: "Bạn thuộc phe người. Bạn được hỏi trưởng làng 2 lần, mỗi lần: “X có phải là người / sói / khờ không?”. Trưởng làng chỉ trả lời CÓ hoặc KHÔNG. Vẫn phải làm nhiệm vụ bí mật trước mặt trưởng làng.",
+  },
+  sheriff: {
+    icon: "🤠", name: "Cảnh sát trưởng", team: "village",
+    goal: "Bạn thuộc phe người. Nếu sau khi vote vẫn còn 1 con sói sống, bạn được bắn 1 người: trúng sói thì phe người thắng, bắn trật thì phe sói thắng. Vẫn phải làm nhiệm vụ bí mật trước mặt trưởng làng.",
+  },
+  wolf: {
+    icon: "🐺", name: "Sói", team: "wolf",
+    goal: "Nhiệm vụ trong cuộn giấy của bạn là GIẢ, dùng để đóng kịch. Việc thật: ngăn người khác làm nhiệm vụ. Bạn có 3 manh mối nhiệm vụ (không biết của ai). Có 2 lượt đoán “nhiệm vụ này của ai”: đoán trúng thì người đó chết. Trúng nhiệm vụ của trưởng làng thì được giết 1 người bất kỳ. Còn 1 con sói nữa: tìm ra nhau rồi cùng báo trưởng làng để được biết cảnh sát trưởng hoặc thằng khờ là ai. Cuối game: đừng để bị vote!",
+  },
+  fool: {
+    icon: "🤪", name: "Thằng khờ", team: "fool",
+    goal: "Nhiệm vụ trong cuộn giấy của bạn là GIẢ. Bạn không biết nhiệm vụ của ai cả, nhưng hãy giả bộ như biết, giả bộ phá như sói… để cuối game cả làng vote bạn. Bị vote là bạn THẮNG một mình!",
+  },
+  chief: {
+    icon: "👑", name: "Trưởng làng", team: "chief",
+    goal: "Bạn là trọng tài. Mở show.html → “Trọng tài Ma sói” để quản lý ván chơi. Bạn vẫn có 1 nhiệm vụ thật: nếu sói đoán trúng, sói được giết 1 người.",
+  },
+};
+const TEAM_NAME = { village: "Phe người", wolf: "Phe sói", fool: "Thằng khờ", chief: "Trọng tài" };
+
 const playerById = (id) => PLAYERS.find((p) => p.id === id);
 
 if (typeof module !== "undefined") {
-  module.exports = { EVENT, PLAYERS, FORBIDDEN, MISSIONS, PENALTIES, CHALLENGES, SNOW_GAMES, SHOW_PLAN, EVENT_INFO };
+  module.exports = { EVENT, PLAYERS, FORBIDDEN, MISSIONS, PENALTIES, CHALLENGES, SNOW_GAMES, SHOW_PLAN, EVENT_INFO, WW, ROLE_INFO, TEAM_NAME };
 }

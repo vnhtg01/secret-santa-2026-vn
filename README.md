@@ -45,6 +45,17 @@ Tiến trình show được lưu trên máy chủ làng: lỡ tải lại trang 
 └── secrets/            # mật khẩu (KHÔNG commit, đã có trong .gitignore)
 ```
 
+## 🐺 Ma sói
+
+Chơi suốt buổi tiệc **13/12** (gợi ý cho phe người tự mở lúc 18:00). Thứ tự đêm tiệc: Ma sói → vote → show tặng quà → tổng kết Ma sói → công bố nhiệm vụ bí mật.
+
+- **Vai thật** của từng người nằm trong `secrets/roles.json` (không bị push). Đổi vai: sửa file đó rồi chạy `node scripts/roles.js`. Ai tặng ai vẫn giữ nguyên.
+- Trong nhà mỗi người có nút **🎲 Bốc vai**. Nút này chỉ là hiệu ứng, vai đã được định sẵn.
+- **Trưởng làng**: mở `show.html` trên điện thoại → **📱 Trọng tài Ma sói** (tick nhiệm vụ, tiên tri hỏi, sói đoán, vote, cảnh sát bắn: app tự tính phe thắng).
+- **TV**: mở `show.html` trên laptop → **📺 Chiếu Ma sói lên TV** (hiện người chết, kết quả vote, phe thắng; không lộ vai).
+- **Sói đoán trên máy của sói**, kết quả tự truyền tới máy trưởng làng qua [ntfy.sh](https://ntfy.sh) (miễn phí, không cần tài khoản). Tin nhắn được mã hoá, ntfy chỉ thấy chuỗi vô nghĩa. Cần có mạng lúc chơi. Nếu máy sói mất mạng thì trưởng làng bấm **Nhập tay** trên bảng trọng tài.
+- Luật và câu chữ của các vai: `ROLE_INFO` và `WW` trong `js/data.js`.
+
 ## Bí mật hoạt động thế nào?
 
 - `scripts/draw.js` bốc thăm một lần trên máy chủ làng, sau đó **mã hoá** kết quả của từng người bằng **mật khẩu nhà** của người đó.
@@ -55,7 +66,8 @@ Tiến trình show được lưu trên máy chủ làng: lỡ tải lại trang 
 ```bash
 node scripts/draw.js --force         # bốc lại, giữ mật khẩu cũ
 node scripts/rekey.js                # đổi mật khẩu (sửa secrets/passwords.txt trước), giữ kết quả
-node scripts/verify.js               # kiểm tra: 1 vòng, đúng luật, không ai tự tặng
+node scripts/roles.js                # gắn lại vai Ma sói (sửa secrets/roles.json trước), giữ kết quả
+node scripts/verify.js               # kiểm tra: 1 vòng, đúng luật, không ai tự tặng, vai Ma sói đúng
 ```
 
 ⚠️ Bốc lại **sau khi** mọi người đã xem kết quả thì kết quả cũ mất hiệu lực. Chỉ bốc lại khi thật cần.
